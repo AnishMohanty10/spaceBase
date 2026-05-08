@@ -1,31 +1,26 @@
 import axios from 'axios';
 
-/**
- * Fetches the nearest place name using BigDataCloud reverse geocoding.
- * @param {Number} lat 
- * @param {Number} lng 
- * @returns {String} Location name or fallback text
- */
 export async function getNearestLocation(lat, lng) {
   try {
     const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lng}&localityLanguage=en`;
     const response = await axios.get(url);
     
     if (response.data) {
-      const { city, countryName, locality } = response.data;
-      
-      // Try to build a descriptive string
+      const { city, countryName, locality, principalSubdivision } = response.data;
       if (city && countryName) return `${city}, ${countryName}`;
-      if (city) return city;
+      if (locality && countryName) return `${locality}, ${countryName}`;
+      if (principalSubdivision && countryName) return `${principalSubdivision}, ${countryName}`;
       if (countryName) return countryName;
-      if (locality) return locality;
-      
-      return "Over the Ocean";
     }
 
-    return "Unknown Location";
+    // Over ocean fallback
+    const latDir = lat >= 0 ? 'N' : 'S';
+    const lngDir = lng >= 0 ? 'E' : 'W';
+    return `${Math.abs(lat).toFixed(1)}°${latDir} ${Math.abs(lng).toFixed(1)}°${lngDir} — Over the Ocean`;
+
   } catch (error) {
-    console.error("Reverse geocoding failed", error);
-    return "Location Unavailable";
+    const latDir = lat >= 0 ? 'N' : 'S';
+    const lngDir = lng >= 0 ? 'E' : 'W';
+    return `${Math.abs(lat).toFixed(1)}°${latDir} ${Math.abs(lng).toFixed(1)}°${lngDir}`;
   }
 }
