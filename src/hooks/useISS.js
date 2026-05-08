@@ -18,7 +18,7 @@ export function useISS() {
 
   const fetchISSData = useCallback(async () => {
     try {
-      const response = await axios.get('/api/iss');
+      const response = await axios.get('http://api.open-notify.org/iss-now.json');
       const { latitude, longitude } = response.data.iss_position;
       const timestamp = response.data.timestamp;
       
@@ -65,7 +65,7 @@ export function useISS() {
 
   const fetchAstronauts = useCallback(async () => {
     try {
-      const response = await axios.get('/api/astros');
+      const response = await axios.get('http://api.open-notify.org/astros.json');
       // Filter for people currently in the ISS
       const issPeople = response.data.people.filter(p => p.craft === 'ISS');
       setAstronauts({ number: issPeople.length, people: issPeople });
